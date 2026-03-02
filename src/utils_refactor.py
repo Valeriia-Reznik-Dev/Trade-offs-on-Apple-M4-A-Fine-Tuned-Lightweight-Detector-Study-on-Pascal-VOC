@@ -224,8 +224,8 @@ def parse_voc_target(
 
         xmin = max(0.0, xmin)
         ymin = max(0.0, ymin)
-        xmax = min(float(img_w - 1), xmax)
-        ymax = min(float(img_h - 1), ymax)
+        xmax = min(float(img_w), xmax)
+        ymax = min(float(img_h), ymax)
 
         if xmax <= xmin or ymax <= ymin:
             continue

@@ -188,7 +188,7 @@ def compute_all_metrics(
 
     Returns dict with: mAP, macro_P/R/F1, micro_P/R/F1.
     """
-    ap_list = []
+    ap_dict: Dict[int, float] = {}
     prf1_per_class: Dict[int, dict] = {}
 
     for c in range(1, 21):
@@ -196,11 +196,9 @@ def compute_all_metrics(
         is_tp_c = [tp for _, tp in per_class_dets[c]]
         total = per_class_gt[c]
 
-        # AP uses full ranked detections
         _, _, ap = compute_pr_ap_for_class(scores_c, is_tp_c, total)
-        ap_list.append(ap)
+        ap_dict[c] = ap
 
-        # Operating-point P/R/F1
         prf1 = compute_prf1_at_threshold(scores_c, is_tp_c, total,
                                          op_score_thr)
         prf1_per_class[c] = prf1
@@ -208,8 +206,14 @@ def compute_all_metrics(
     agg = compute_aggregate_prf1(prf1_per_class, per_class_gt,
                                  list(range(1, 21)))
 
+    present = [c for c in range(1, 21) if per_class_gt[c] > 0]
+    if present:
+        mAP = sum(ap_dict[c] for c in present) / len(present)
+    else:
+        mAP = 0.0
+
     return {
-        "mAP": round(sum(ap_list) / 20, 4),
+        "mAP": round(mAP, 4),
         "macro_P": round(agg["macro"]["precision"], 4),
         "macro_R": round(agg["macro"]["recall"], 4),
         "macro_F1": round(agg["macro"]["f1"], 4),
@@ -278,6 +282,11 @@ def main():
     all_results: list = []
 
     for model_name, model, label_map in model_defs:
+        # Ensure both models use the same score floor and max detections
+        if hasattr(model, "roi_heads"):
+            model.roi_heads.score_thresh = 0.0
+            model.roi_heads.detections_per_img = 200
+
         print(f"\n{'='*60}")
         print(f"Sensitivity: {model_name}")
         print(f"  (difficult excluded, 1-indexed corrected)")

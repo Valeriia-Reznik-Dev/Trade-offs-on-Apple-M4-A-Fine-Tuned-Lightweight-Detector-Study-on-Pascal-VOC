@@ -259,6 +259,11 @@ def main():
     for name, model, label_map in models:
         model.eval()
 
+        # Ensure both models use the same score floor and max detections
+        if hasattr(model, "roi_heads"):
+            model.roi_heads.score_thresh = 0.0
+            model.roi_heads.detections_per_img = args.max_det
+
         # Accumulators: per-class list of (score, is_tp) across all images
         per_class_dets: dict = {c: [] for c in range(1, 21)}
         per_class_total_gt: dict = {c: 0 for c in range(1, 21)}

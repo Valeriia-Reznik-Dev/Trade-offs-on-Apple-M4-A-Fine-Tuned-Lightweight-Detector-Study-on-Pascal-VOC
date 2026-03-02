@@ -116,7 +116,7 @@ def main():
     )
     parser.add_argument("--root", type=str, default="data")
     parser.add_argument("--ckpt", type=str, default="checkpoints/voc")
-    parser.add_argument("-n", type=int, default=8, help="number of samples (e.g. 5–10)")
+    parser.add_argument("-n", type=int, default=16, help="number of samples (e.g. 8–20)")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", type=str, default=None)
     parser.add_argument("--score_thr", type=float, default=0.3)

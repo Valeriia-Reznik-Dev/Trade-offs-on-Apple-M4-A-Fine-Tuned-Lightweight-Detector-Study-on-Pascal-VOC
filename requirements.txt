@@ -4,6 +4,7 @@
 # Pin exact versions for reproducibility:
 #   pip freeze > requirements_frozen.txt
 #
-torch>=2.1.0
-torchvision>=0.16.0
+torch==2.10.0
+torchvision==0.25.0
 Pillow>=9.0.0
+matplotlib>=3.7.0
